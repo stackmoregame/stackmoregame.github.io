@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!-- La página de los retos. El juego comparte enlaces como
+     https://stackmoregame.github.io/reto/#v=1&f=23&s=310&n=Ana&b=Luis,18,180,leo/Eva,12,90,pio&g=AkCA…&a=michi.pastel
+     f y s: pisos y puntos de quien reta; n: su nombre; b: los demás que ya lo jugaron; g: cómo cayó cada uno de sus bloques;
+     a: su personaje y sus bloques. Los datos van después del #, así que no llegan a ningún servidor: esta página los lee en el
+     teléfono, enseña el reto y se lo pasa al juego (Challenge.cs, en el proyecto de Unity, lee lo mismo). -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a8df0">
+<title>¡Te retaron en StackMore!</title>
+<meta name="description" content="Apila más pisos que tu amigo sin dejar caer la torre. Se juega con un solo toque.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es">
+<meta property="og:site_name" content="StackMore">
+<meta property="og:title" content="¡Te retaron en StackMore!">
+<meta property="og:description" content="Apila más pisos que tu amigo sin dejar caer la torre. Se juega con un solo toque.">
+<meta property="og:url" content="https://stackmoregame.github.io/reto/">
+<meta property="og:image" content="https://stackmoregame.github.io/reto/portada.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dos torres de bloques en islas del cielo, una con un pingüino y otra con un gato en la cima">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="preload" href="titulo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: Titulo; src: url(titulo.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: Texto; src: url(texto.woff2) format("woff2"); font-display: swap; }
+  :root { --tinta: #2a1a5e; --crema: #fff4dc; --sol: #ffc91f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #2a8df0 linear-gradient(#1f7fe6, #7cc4ff 45rem) no-repeat; color: #fff; font: 1.0625rem/1.45 Texto, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; }
+  main { max-width: 27rem; margin: 0 auto; padding: 1rem 1rem 2.5rem; }
+  h1, h2, p, ol { margin: 0; }
+  h1, h2, .nombre, .pisos, .boton { font-family: Titulo, Texto, system-ui, sans-serif; font-weight: 400; line-height: 1.15; letter-spacing: .035em; }
+  /* Las letras del juego llevan borde oscuro */
+  h1, h2, .nombre, .pisos, .boton { --b: 2px; text-shadow: var(--b) 0 var(--tinta), calc(-1 * var(--b)) 0 var(--tinta), 0 var(--b) var(--tinta), 0 calc(-1 * var(--b)) var(--tinta), 1.5px 1.5px var(--tinta), -1.5px 1.5px var(--tinta), 1.5px -1.5px var(--tinta), -1.5px -1.5px var(--tinta), 0 4px var(--tinta); }
+  .logo { display: block; width: 9.5rem; height: auto; margin: 0 auto .75rem; }
+  .tarjeta { overflow: hidden; border: 4px solid #fff; border-radius: 1.75rem; background: linear-gradient(#2f7bff, #6a3fe0); box-shadow: 0 8px 0 rgba(42, 26, 94, .35); }
+  .tarjeta + .tarjeta { margin-top: 1.5rem; }
+  .torres { display: block; width: 100%; height: 9.5rem; object-fit: cover; object-position: 50% 18%; border-bottom: 4px solid #fff; }
+  .dentro { padding: 1rem 1.125rem 1.375rem; }
+  h1 { font-size: 2.125rem; }
+  h2 { font-size: 1.5rem; }
+  .rival { display: flex; align-items: center; justify-content: center; gap: 1rem; margin: .75rem 0 .5rem; text-align: left; }
+  .cara { flex: none; width: 6rem; height: 6rem; background: url(caras.webp) 0 0 / 1000% 100% no-repeat; }
+  .nombre { font-size: 1.5rem; overflow-wrap: anywhere; }
+  .pisos { font-size: 2.25rem; color: var(--sol); --b: 2.5px; }
+  .boton { display: block; margin-top: 1rem; padding: .8rem 1rem .85rem; border: 4px solid #fff; border-radius: 1.25rem; background: linear-gradient(#ffd83f, #ffab1f); box-shadow: 0 6px 0 #d9730d; color: #fff; font-size: 1.625rem; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .boton:active { transform: translateY(4px); box-shadow: 0 2px 0 #d9730d; }
+  .boton:focus-visible, footer a:focus-visible { outline: 4px solid var(--tinta); outline-offset: 3px; }
+  .azul { background: linear-gradient(#4db4ff, #1f7fe6); box-shadow: 0 6px 0 #1556b0; font-size: 1.375rem; }
+  .azul:active { box-shadow: 0 2px 0 #1556b0; }
+  .nota { margin-top: 1rem; font-size: .9375rem; }
+  ol { margin-top: .75rem; padding: 0; list-style: none; color: var(--tinta); text-align: left; }
+  li { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .25rem .75rem; border-radius: .875rem; background: var(--crema); }
+  li + li { margin-top: .375rem; }
+  li.reta { background: var(--sol); }
+  li .puesto { width: 1.125rem; }
+  li .cara { width: 2.125rem; height: 2.125rem; }
+  li .quien { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li .cuanto { white-space: nowrap; }
+  footer { margin-top: 1.75rem; color: var(--tinta); font-size: .9375rem; }
+  footer a { color: inherit; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="logo.webp" width="560" height="336" alt="StackMore">
+
+  <section class="tarjeta">
+    <img class="torres" src="torres.webp" width="960" height="815" alt="">
+    <div class="dentro">
+      <h1 id="titulo">StackMore</h1>
+      <div class="rival" id="rival" hidden>
+        <span class="cara" id="cara"></span>
+        <div>
+          <p class="nombre" id="nombre"></p>
+          <p class="pisos" id="pisos"></p>
+          <p id="puntos"></p>
+        </div>
+      </div>
+      <p id="texto">Apila bloques, no dejes caer la torre y reta a tus amigos. Se juega con un solo toque.</p>
+      <a class="boton" id="aceptar" href="#" hidden>Aceptar el reto</a>
+      <p class="nota" id="nota" hidden></p>
+    </div>
+  </section>
+
+  <section class="tarjeta" id="tabla" hidden>
+    <div class="dentro">
+      <h2>Así va el grupo</h2>
+      <ol id="filas"></ol>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <div class="dentro">
+      <h2>¿No tienes StackMore?</h2>
+      <p id="instalar">Es gratis, para Android.</p>
+      <a class="boton azul" href="https://play.google.com/store/apps/details?id=com.arg.stackmore">Ver en Google Play</a>
+    </div>
+  </section>
+
+  <footer><a href="../">StackMore</a> · <a href="../privacidad/">Política de privacidad</a></footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  var PAQUETE = 'com.arg.stackmore', TIENDA = 'https://play.google.com/store/apps/details?id=' + PAQUETE;
+  var CARAS = ['casco', 'michi', 'polo', 'tuerca', 'brasa', 'pio', 'zumbi', 'bambu', 'axo', 'leo'];     // el orden de caras.webp
+  function $(id) { return document.getElementById(id); }
+
+  // ---------- Leer el enlace. Lo escribe otra persona: se comprueba todo y lo que no cuadra se deja fuera. ----------
+
+  var datos = {};
+  (location.hash.slice(1) || location.search.slice(1)).split('&').forEach(function (parte) {
+    var igual = parte.indexOf('=');
+    if (igual > 0) datos[parte.slice(0, igual)] = parte.slice(igual + 1);
+  });
+  function numero(texto, maximo) { return /^\d{1,5}$/.test(texto || '') && +texto <= maximo ? +texto : -1; }
+  function id(texto) { return /^[a-z]{1,16}$/.test(texto || '') ? texto : ''; }
+  function nombre(texto) {
+    try { texto = decodeURIComponent(texto || ''); } catch (error) { return ''; }
+    return texto.replace(/[^A-Za-z0-9áéíóúüñÁÉÍÓÚÜÑ .'\-]/g, '').replace(/ +/g, ' ').replace(/^ /, '').slice(0, 12).trim();
+  }
+
+  var pisos = numero(datos.f, 999), puntos = numero(datos.s, 99999);
+  if (pisos < 0 || puntos < 0 || datos.v !== '1') {
+    if (datos.v && datos.v !== '1') $('texto').textContent = 'Este reto es de una versión más nueva del juego. Actualiza StackMore y vuelve a tocar el enlace.';
+    else if (location.hash.length > 1) $('texto').textContent = 'Este enlace llegó cortado. Pide a tu amigo que te mande el reto otra vez.';
+    return;
+  }
+
+  var aspecto = (datos.a || '').split('.'), jugada = /^[A-Za-z0-9_\-]{1,300}$/.test(datos.g || '') ? datos.g : '';
+  var rival = { nombre: nombre(datos.n), pisos: pisos, puntos: puntos, cara: id(aspecto[0]), reta: true }, bloques = id(aspecto[1]);
+  var grupo = (datos.b || '').split('/').map(function (texto) {
+    var q = texto.split(',');
+    return { nombre: nombre(q[0]), pisos: numero(q[1], 999), puntos: numero(q[2], 99999), cara: id(q[3]) };
+  }).filter(function (q) { return q.nombre && q.pisos >= 0 && q.puntos >= 0; }).slice(0, 8);
+
+  // ---------- Enseñar el reto ----------
+
+  function contar(cuantos) { return cuantos === 1 ? '1 piso' : cuantos + ' pisos'; }
+  function ponerCara(donde, cual) {
+    var i = CARAS.indexOf(cual);
+    donde.style.visibility = i < 0 ? 'hidden' : 'visible';
+    donde.style.backgroundPosition = i / (CARAS.length - 1) * 100 + '% 0';
+  }
+  function crear(etiqueta, clase, texto) {
+    var nuevo = document.createElement(etiqueta);
+    nuevo.className = clase;
+    if (texto !== undefined) nuevo.textContent = texto;
+    return nuevo;
+  }
+
+  $('titulo').textContent = '¡Te retaron!';
+  $('nombre').textContent = rival.nombre || 'Tu amigo';
+  $('pisos').textContent = contar(pisos);
+  $('puntos').textContent = puntos + ' puntos';
+  ponerCara($('cara'), rival.cara);
+  $('cara').hidden = CARAS.indexOf(rival.cara) < 0;
+  $('rival').hidden = false;
+  $('texto').textContent = jugada ? 'Apila más pisos que su torre. La verás crecer al lado de la tuya.' : 'Apila más pisos para ganarle.';
+
+  if (grupo.length > 0) {
+    grupo.concat(rival).sort(function (a, b) { return b.pisos - a.pisos || b.puntos - a.puntos; }).forEach(function (q, i) {
+      var fila = crear('li', q.reta ? 'reta' : ''), cara = crear('span', 'cara');
+      ponerCara(cara, q.cara);
+      fila.append(crear('span', 'puesto', i + 1), cara, crear('span', 'quien', q.nombre || 'Tu amigo'), crear('span', 'cuanto', contar(q.pisos)));
+      $('filas').append(fila);
+    });
+    $('tabla').hidden = false;
+  }
+
+  // ---------- Abrir el juego ----------
+
+  if (!/android/i.test(navigator.userAgent)) {
+    $('nota').textContent = 'StackMore está en Android. Abre este enlace en un teléfono Android para jugar el reto.';
+    $('nota').hidden = false;
+    return;
+  }
+
+  var reto = 'v=1&f=' + pisos + '&s=' + puntos + (rival.nombre ? '&n=' + encodeURIComponent(rival.nombre) : '')
+    + (grupo.length ? '&b=' + grupo.map(function (q) { return [encodeURIComponent(q.nombre), q.pisos, q.puntos, q.cara].join(','); }).join('/') : '')
+    + (jugada ? '&g=' + jugada : '') + '&a=' + rival.cara + '.' + bloques;
+
+  // Con la hora, el juego distingue un toque nuevo de uno que Android repite solo. Si no está instalado, Chrome abre Google Play.
+  function preparar() {
+    $('aceptar').href = 'intent://reto?' + reto + '&t=' + Date.now()
+      + '#Intent;scheme=stackmore;package=' + PAQUETE + ';S.browser_fallback_url=' + encodeURIComponent(TIENDA) + ';end';
+  }
+  preparar();
+  $('aceptar').addEventListener('click', preparar);
+  $('aceptar').hidden = false;
+  $('nota').textContent = 'Se abre en StackMore si ya lo tienes en este teléfono.';
+  $('nota').hidden = false;
+  $('instalar').textContent = 'Es gratis. Instálalo, vuelve a esta página y toca «Aceptar el reto».';
+})();
+</script>
+</body>
+</html>
